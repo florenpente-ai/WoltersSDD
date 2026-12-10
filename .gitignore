@@ -1,0 +1,56 @@
+# .NET build, publish, and test output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Tt]est[Rr]esults/
+[Bb]enchmarkDotNet.Artifacts/
+[Cc]overage/
+*.trx
+*.coverage
+*.coveragexml
+*.nupkg
+*.snupkg
+
+# Angular and npm output
+node_modules/
+dist/
+out-tsc/
+**/.angular/cache/
+.npm/
+npm-debug.log*
+
+# IDE and OS files
+.vs/
+.idea/
+**/.vscode/*.local.json
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.DS_Store
+Thumbs.db
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+appsettings.Local.json
+local.settings.json
+secrets.json
+*.pfx
+*.p12
+*.key
+/.azure/
+/.aws/
+
+# Local service overrides and runtime data
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yaml
+docker-compose.override.yml
+/.local/
+*.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

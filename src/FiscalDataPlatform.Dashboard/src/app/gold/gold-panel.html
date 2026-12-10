@@ -1,0 +1,142 @@
+<section class="panel report" aria-labelledby="gold-heading">
+  <header class="section-header">
+    <span class="stage gold">Gold</span>
+    <h2 id="gold-heading">Fiscal results</h2>
+  </header>
+
+  @if (snapshot()?.summary ?? reference(); as current) {
+    <dl class="snapshot metadata">
+      <dt>Snapshot ID</dt><dd><code>{{ current.snapshotId }}</code></dd>
+      <dt>Rules</dt><dd>Gold {{ current.goldRulesVersion }} · Silver {{ current.silverRulesVersion }}</dd>
+      <dt>Sources</dt><dd>{{ current.sourceCount }}</dd>
+    </dl>
+  }
+
+  <div class="live" role="status" aria-atomic="true">
+    @if (loading()) {
+      <p class="feedback">Loading Gold snapshot…</p>
+    } @else if (snapshot()) {
+      <span class="visually-hidden">Gold snapshot loaded.</span>
+    }
+  </div>
+  <app-request-error [error]="error()" />
+
+  @if (error() && reference()) {
+    <button class="button secondary" type="button" [disabled]="loading()"
+            (click)="retryRequested.emit()">Retry snapshot read</button>
+  }
+
+  @if (snapshot(); as result) {
+    <h3>Totals by currency</h3>
+    @if (result.aggregates.totalsByCurrency.length) {
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Totals by currency">
+        <table aria-label="Totals by currency">
+          <thead>
+            <tr>
+              <th scope="col">Currency</th><th scope="col">Invoices</th>
+              <th scope="col">Net</th><th scope="col">VAT</th><th scope="col">Gross</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of result.aggregates.totalsByCurrency; track row.currency) {
+              <tr>
+                <th scope="row">{{ row.currency }}</th><td>{{ row.invoiceCount }}</td>
+                <td>{{ row.netAmount }}</td><td>{{ row.vatAmount }}</td><td>{{ row.grossAmount }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="breakdown-control">
+        <label class="field-label" for="fiscal-breakdown">Fiscal breakdown</label>
+        <select id="fiscal-breakdown" (change)="selectBreakdown($event)">
+          <option value="" [selected]="chosenBreakdown() === ''">Choose a breakdown</option>
+          @for (option of breakdowns; track option.key) {
+            <option [value]="option.key" [selected]="chosenBreakdown() === option.key">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      @if (breakdown(); as view) {
+        <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="view.label">
+          <table [attr.aria-label]="view.label">
+            <thead>
+              <tr>
+                <th scope="col">Currency</th>
+                @if (view.customer) { <th scope="col">Customer</th> }
+                @if (view.month) { <th scope="col">Issue month</th> }
+                @if (view.vat) { <th scope="col">Effective VAT</th> }
+                <th scope="col">Invoices</th><th scope="col">Net</th>
+                <th scope="col">VAT</th><th scope="col">Gross</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of view.rows; track $index) {
+                <tr>
+                  <th scope="row">{{ row.currency }}</th>
+                  @if (view.customer) { <td>{{ row.customerId }}</td> }
+                  @if (view.month) { <td>{{ row.month }}</td> }
+                  @if (view.vat) { <td>{{ row.vatRate == null ? 'Undefined' : row.vatRate + '%' }}</td> }
+                  <td>{{ row.invoiceCount }}</td><td>{{ row.netAmount }}</td>
+                  <td>{{ row.vatAmount }}</td><td>{{ row.grossAmount }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      <p class="empty-note">No eligible invoices in this snapshot.</p>
+    }
+
+    <h3>Data quality</h3>
+    @let quality = result.quality.quality;
+    <div class="quality-grid">
+      <section class="quality-group" aria-labelledby="quality-sources">
+        <h4 id="quality-sources">Documents</h4>
+        <dl>
+          <dt>Selected</dt><dd>{{ quality.sources.selected }}</dd>
+          <dt>Completed</dt><dd>{{ quality.sources.completed }}</dd>
+          <dt>Document rejected</dt><dd>{{ quality.sources.documentRejected }}</dd>
+        </dl>
+      </section>
+      <section class="quality-group" aria-labelledby="quality-silver">
+        <h4 id="quality-silver">Silver rows</h4>
+        <dl>
+          <dt>Total</dt><dd>{{ quality.silverRows.total }}</dd>
+          <dt>Accepted</dt><dd>{{ quality.silverRows.accepted }}</dd>
+          <dt>Duplicates</dt><dd>{{ quality.silverRows.duplicates }}</dd>
+          <dt>Rejected</dt><dd>{{ quality.silverRows.rejected }}</dd>
+        </dl>
+      </section>
+      <section class="quality-group" aria-labelledby="quality-gold">
+        <h4 id="quality-gold">Gold decisions</h4>
+        <dl>
+          <dt>Included</dt><dd>{{ quality.goldDecisions.included }}</dd>
+          <dt>Duplicates</dt><dd>{{ quality.goldDecisions.duplicates }}</dd>
+          <dt>Conflict candidates</dt><dd>{{ quality.goldDecisions.conflictCandidates }}</dd>
+          <dt>Conflicting identities</dt><dd>{{ quality.goldDecisions.conflictingIdentities }}</dd>
+        </dl>
+      </section>
+    </div>
+    @if (quality.rowRejectionReasons.length) {
+      <h4>Row rejection reasons</h4>
+      <dl class="reason-list">
+        @for (reason of quality.rowRejectionReasons; track reason.code) {
+          <dt><code>{{ reason.code }}</code></dt><dd>{{ reason.count }}</dd>
+        }
+      </dl>
+    }
+    @if (quality.documentRejectionReasons.length) {
+      <h4>Document rejection reasons</h4>
+      <dl class="reason-list">
+        @for (reason of quality.documentRejectionReasons; track reason.code) {
+          <dt><code>{{ reason.code }}</code></dt><dd>{{ reason.count }}</dd>
+        }
+      </dl>
+    }
+  } @else if (!reference()) {
+    <p class="empty-note">Run the pipeline with at least one ingestion to view a Gold snapshot.</p>
+  }
+</section>

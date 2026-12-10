@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Azure.Storage.Blobs" />
+    <ProjectReference Include="../FiscalDataPlatform.Application/FiscalDataPlatform.Application.csproj" />
+    <InternalsVisibleTo Include="FiscalDataPlatform.IntegrationTests" />
+  </ItemGroup>
+</Project>

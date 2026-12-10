@@ -1,0 +1,29 @@
+<header class="masthead">
+  <div class="page-width masthead-content">
+    <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div>
+      <h1>Fiscal Data Platform</h1>
+      <p>Local invoice processing and fiscal reporting</p>
+    </div>
+  </div>
+</header>
+
+<main class="page-width dashboard">
+  <div class="workflow">
+    <app-upload-panel
+      [ingestions]="ingestions()" [selectedIds]="selectedIds()" [selectionLimit]="selectionLimit"
+      [selectionLocked]="running()" [uploading]="uploading()" [canUpload]="canUpload()"
+      [canRetry]="canRetryUpload()" [error]="uploadError()" [notice]="uploadNotice()"
+      (fileSelected)="selectFile($event)" (uploadRequested)="upload()" (retryRequested)="retryUpload()"
+      (selectionChanged)="changeSelection($event.id, $event.selected)"
+    />
+    <app-pipeline-panel
+      [execution]="execution()" [canRun]="canRun()" [running]="running()" [error]="pipelineError()"
+      (runRequested)="run()"
+    />
+  </div>
+  <app-gold-panel
+    [reference]="goldReference()" [snapshot]="snapshot()" [loading]="goldLoading()" [error]="goldError()"
+    (retryRequested)="retryGold()"
+  />
+</main>

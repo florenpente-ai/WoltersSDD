@@ -1,0 +1,53 @@
+<section class="panel" aria-labelledby="pipeline-heading">
+  <header class="section-header">
+    <span class="stage silver">Silver + Gold</span>
+    <h2 id="pipeline-heading">Run the pipeline</h2>
+  </header>
+
+  <button type="button" class="button" [disabled]="!canRun()" (click)="runRequested.emit()">
+    Run pipeline
+  </button>
+  <div class="live" role="status" aria-atomic="true">
+    @if (running()) {
+      <p class="feedback">Running the pipeline…</p>
+    } @else if (execution(); as result) {
+      <p class="feedback" [class.feedback-success]="result.status === 'completed'"
+         [class.feedback-error]="result.status === 'failed'">
+        {{ result.status === 'completed' ? 'Pipeline completed' : 'Pipeline failed' }}
+      </p>
+    }
+  </div>
+  <app-request-error [error]="error()" />
+
+  @if (execution(); as result) {
+    <ol class="entry-list activities" aria-label="Pipeline activities">
+      @for (activity of result.activities; track activity.name) {
+        <li class="entry activity">
+          <div class="activity-header">
+            <strong>{{ activity.type === 'silver' ? 'Silver' : 'Gold' }}</strong>
+            <span class="outcome" [class.bad]="activity.status === 'failed'"
+                  [class.good]="activity.status === 'completed'">{{ activity.status }}</span>
+            @if (activity.status === 'completed' && activity.publicationDisposition) {
+              <span class="outcome publication">{{ activity.publicationDisposition }}</span>
+            }
+          </div>
+          @if (activity.ingestionId) {
+            <p class="entry-meta">Ingestion <code>{{ activity.ingestionId }}</code></p>
+          }
+          @if (activity.silverBusinessStatus === 'document_rejected') {
+            <p class="business-note">Document rejected</p>
+          } @else if (activity.silverBusinessStatus === 'completed') {
+            <p class="entry-meta">Document processed</p>
+          }
+          @if (activity.status === 'failed') {
+            <p class="business-note">{{ failureMessage(activity.failureCode) }}</p>
+            @if (knownFailureCode(activity.failureCode); as code) {
+              <code class="entry-meta">{{ code }}</code>
+            }
+          }
+        </li>
+      }
+    </ol>
+    <p class="entry-meta">Correlation ID <code>{{ result.correlationId }}</code></p>
+  }
+</section>

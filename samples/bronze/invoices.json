@@ -1,0 +1,39 @@
+[
+  {
+    "invoiceId": "DEMO-1001",
+    "issuedOn": "2026-01-15",
+    "customerId": "DEMO-CUSTOMER-01",
+    "currency": "EUR",
+    "netAmount": 100.00,
+    "taxAmount": 21.00,
+    "totalAmount": 121.00
+  },
+  {
+    "invoiceId": "DEMO-1002",
+    "issuedOn": "2026-01-16",
+    "customerId": "DEMO-CUSTOMER-02",
+    "currency": "EUR",
+    "netAmount": 50.00,
+    "taxAmount": 10.50,
+    "totalAmount": 60.50
+  },
+  {
+    "invoiceId": "DEMO-1001",
+    "issuedOn": "2026-01-15",
+    "customerId": "DEMO-CUSTOMER-01",
+    "currency": "EUR",
+    "netAmount": 100.00,
+    "taxAmount": 21.00,
+    "totalAmount": 121.00
+  },
+  {
+    "invoiceId": "DEMO-1003",
+    "issuedOn": "2026-01-17",
+    "customerId": "DEMO-CUSTOMER-03",
+    "currency": "EUR",
+    "netAmount": 75.00,
+    "taxAmount": 15.75,
+    "totalAmount": 10.00
+  },
+  ["DEMO-1004", "2026-01-18", "DEMO-CUSTOMER-04"]
+]

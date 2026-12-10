@@ -1,0 +1,26 @@
+schema: spec-driven
+
+context: |
+  Write OpenSpec artifacts in English. Use synthetic invoice data only.
+  Preserve original CSV and JSON inputs in Bronze, validate and deduplicate in Silver,
+  and derive fiscal aggregates in Gold for the REST API and Angular dashboard.
+  Plan local verification first and identify Azure-specific checks and cost trade-offs.
+  Keep fiscal rules independent of storage and orchestration. Protect credentials and invoice payloads.
+  Validate the change and obtain explicit human approval before implementation.
+  Follow the standing approval and repository rules in AGENTS.md.
+
+rules:
+  proposal:
+    - State the business outcome, scope, exclusions, and affected capabilities.
+    - Identify any cloud dependencies, cost implications, and decisions that need review.
+  specs:
+    - Use the built-in delta format and write observable requirements with testable scenarios.
+    - Cover relevant invalid input, duplicates, replay, and fiscal edge cases using synthetic examples.
+  design:
+    - Explain architectural decisions and trade-offs, including the affected data contracts and layer boundaries.
+    - Describe relevant failure and retry behavior, security, telemetry, and local verification.
+    - Identify any behavior that requires separate verification in Azure.
+  tasks:
+    - Use ordered checkboxes and reference the requirements or scenarios each task fulfills.
+    - Include automated tests and verification steps for the affected behavior.
+    - Identify cloud-dependent tasks so their prerequisites and approval can be reviewed.

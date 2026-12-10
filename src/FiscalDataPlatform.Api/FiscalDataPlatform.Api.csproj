@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../FiscalDataPlatform.Application/FiscalDataPlatform.Application.csproj" />
+    <ProjectReference Include="../FiscalDataPlatform.Infrastructure/FiscalDataPlatform.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+</Project>

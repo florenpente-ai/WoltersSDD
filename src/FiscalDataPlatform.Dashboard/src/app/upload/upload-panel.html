@@ -1,0 +1,63 @@
+<section class="panel" aria-labelledby="bronze-heading">
+  <header class="section-header">
+    <span class="stage bronze">Bronze</span>
+    <h2 id="bronze-heading">Upload invoices</h2>
+  </header>
+
+  <form (submit)="$event.preventDefault(); uploadRequested.emit()">
+    <label class="field-label" for="invoice-file">Invoice document</label>
+    <input id="invoice-file" class="file-input" type="file" accept=".csv,.json"
+           [disabled]="uploading()" (change)="selectFile($event)" aria-describedby="file-help">
+    <p id="file-help" class="hint">Choose a synthetic CSV or JSON file.</p>
+    <div class="actions">
+      @if (canRetry()) {
+        <button type="button" class="button secondary" [disabled]="uploading()"
+                (click)="retryRequested.emit()">Retry upload</button>
+      }
+      <button type="submit" class="button" [disabled]="!canUpload()">
+        {{ canRetry() ? 'Start new upload' : 'Upload file' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="live" role="status" aria-atomic="true">
+    @if (uploading()) {
+      <p class="feedback">Uploading document…</p>
+    } @else if (notice()) {
+      <p class="feedback feedback-success">{{ notice() }}</p>
+    }
+  </div>
+  <app-request-error [error]="error()" />
+
+  <fieldset class="ingestions" [disabled]="selectionLocked()">
+    <legend>Session ingestions</legend>
+    @if (ingestions().length === 0) {
+      <p class="empty-note">Uploaded documents will appear here.</p>
+    } @else {
+      <p class="hint">{{ selectedIds().length }} of {{ selectionLimit() }} selected</p>
+      <ul class="entry-list">
+        @for (ingestion of ingestions(); track ingestion.ingestionId) {
+          <li class="entry">
+            <label class="entry-select">
+              <input type="checkbox" [checked]="selectedIds().includes(ingestion.ingestionId)"
+                     [disabled]="selectedIds().length >= selectionLimit() && !selectedIds().includes(ingestion.ingestionId)"
+                     (change)="changeSelection(ingestion.ingestionId, $event)">
+              <span>{{ ingestion.originalFileName }}</span>
+              <span class="entry-format">{{ ingestion.format.toUpperCase() }}</span>
+            </label>
+            <p class="entry-meta">
+              {{ ingestion.sizeBytes }} bytes · {{ ingestion.ingestedAtUtc | date:'yyyy-MM-dd HH:mm:ss':'UTC' }} UTC
+            </p>
+            <details>
+              <summary>Ingestion metadata</summary>
+              <dl class="metadata">
+                <dt>Ingestion ID</dt><dd><code>{{ ingestion.ingestionId }}</code></dd>
+                <dt>SHA-256</dt><dd><code>{{ ingestion.sha256 }}</code></dd>
+              </dl>
+            </details>
+          </li>
+        }
+      </ul>
+    }
+  </fieldset>
+</section>
